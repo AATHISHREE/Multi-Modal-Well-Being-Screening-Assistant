@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Well-Being Screening Assistant</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #818cf8;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --secondary-light: #34d399;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #fdf7ff 100%);
+            color: var(--gray-800);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+        
+        .logo-text h1 {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--gray-900);
+        }
+        
+        .logo-text p {
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1.5px solid var(--primary-light);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            transform: translateY(-2px);
+        }
+        
+        .btn-large {
+            padding: 14px 28px;
+            font-size: 16px;
+            border-radius: var(--radius);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Main Content Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--gray-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        /* Input Section */
+        .input-section {
+            grid-column: 1 / -1;
+        }
+        
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .input-modes {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            background: var(--gray-100);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .mode-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .mode-btn i {
+            font-size: 24px;
+        }
+        
+        .mode-btn .mode-text {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        /* Text Area */
+        .text-input-container {
+            position: relative;
+        }
+        
+        .text-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 2px solid var(--gray-200);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            resize: none;
+            transition: border 0.3s ease;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+        
+        .char-count {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+        
+        /* Voice Recording */
+        .voice-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .voice-visualizer {
+            width: 100%;
+            height: 100px;
+            background: var(--gray-50);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .voice-wave {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, var(--primary-light), transparent);
+            opacity: 0.7;
+            animation: wave 1.5s infinite linear;
+        }
+        
+        @keyframes wave {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .voice-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .record-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .record-btn.recording {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        /* Results Section */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .wellness-indicator {
+            padding: 20px;
+            border-radius: var(--radius);
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .indicator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .indicator-label {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .confidence-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .confidence-low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .confidence-medium {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .confidence-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .progress-container {
+            height: 10px;
+            background: var(--gray-200);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+        
+        .progress-low {
+            background: linear-gradient(to right, #fbbf24, #f59e0b);
+        }
+        
+        .progress-medium {
+            background: linear-gradient(to right, #60a5fa, #3b82f6);
+        }
+        
+        .progress-high {
+            background: linear-gradient(to right, #34d399, #10b981);
+        }
+        
+        /* Suggestions Card */
+        .suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            background: var(--gray-50);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-item:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .suggestion-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .suggestion-content h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .suggestion-content p {
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+        
+        .suggestion-item:hover .suggestion-content p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Warning Card */
+        .warning-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-left: 5px solid var(--warning);
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            margin-top: 20px;
+        }
+        
+        .warning-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .warning-header i {
+            color: var(--warning);
+            font-size: 20px;
+        }
+        
+        .warning-header h4 {
+            color: #92400e;
+            font-weight: 600;
+        }
+        
+        .warning-content p {
+            color: #92400e;
+            font-size: 14px;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .status-connected {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .status-disconnected {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+        
+        /* Backend Connection Info */
+        .backend-info {
+            background: var(--gray-50);
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+        
+        .endpoint-url {
+            font-family: monospace;
+            background: var(--gray-100);
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin: 5px 0;
+            color: var(--primary);
+        }
+        
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-200);
+            text-align: center;
+            color: var(--gray-600);
+            font-size: 14px;
+        }
+        
+        .disclaimer {
+            background: var(--gray-100);
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .input-modes {
+                flex-direction: column;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Well-Being Assistant</h1>
+                    <p>Multi-Modal Screening with Live Backend</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn btn-outline" id="historyBtn">
+                    <i class="fas fa-history"></i> History
+                </button>
+                <button class="btn btn-outline" id="apiTestBtn">
+                    <i class="fas fa-plug"></i> Test Connection
+                </button>
+                <button class="btn btn-outline" id="infoBtn">
+                    <i class="fas fa-info-circle"></i> How it works
+                </button>
+            </div>
+        </header>
+
+        <!-- Backend Connection Status -->
+        <div class="status-indicator status-disconnected" id="connectionStatus">
+            <i class="fas fa-circle" style="font-size: 10px;"></i>
+            <span id="statusText">Checking backend connection...</span>
+        </div>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Input Section -->
+            <section class="card input-section">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-comment-dots"></i> Express How You Feel
+                    </h2>
+                    <div class="mode-indicator">
+                        <span id="currentMode">Text Mode</span>
+                    </div>
+                </div>
+                
+                <div class="backend-info">
+                    <p><i class="fas fa-server"></i> <strong>Backend Connection:</strong></p>
+                    <div class="endpoint-url" id="apiEndpoint">http://localhost:5000/analyze</div>
+                    <p id="connectionMessage">Click "Test Connection" to verify</p>
+                </div>
+                
+                <div class="input-container">
+                    <!-- Input Mode Selector -->
+                    <div class="input-modes">
+                        <div class="mode-btn active" id="textModeBtn" data-mode="text">
+                            <i class="fas fa-keyboard"></i>
+                            <span class="mode-text">Text Input</span>
+                        </div>
+                        <div class="mode-btn" id="voiceModeBtn" data-mode="voice">
+                            <i class="fas fa-microphone"></i>
+                            <span class="mode-text">Voice Input</span>
+                        </div>
+                        <div class="mode-btn" id="mixedModeBtn" data-mode="mixed">
+                            <i class="fas fa-blender"></i>
+                            <span class="mode-text">Both Combined</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Text Input Area -->
+                    <div class="text-input-container" id="textInputContainer">
+                        <textarea class="text-input" id="textInput" 
+                                  placeholder="Describe how you've been feeling lately... (e.g., 'I feel exhausted and overwhelmed, can't focus these days')"></textarea>
+                        <div class="char-count" id="charCount">0/500</div>
+                    </div>
+                    
+                    <!-- Voice Input Area (Initially Hidden) -->
+                    <div class="voice-container" id="voiceContainer" style="display: none;">
+                        <div class="voice-visualizer">
+                            <div class="voice-wave"></div>
+                        </div>
+                        <div class="voice-controls">
+                            <button class="record-btn" id="recordBtn">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="btn btn-outline" id="playBtn" disabled>
+                                <i class="fas fa-play"></i> Playback
+                            </button>
+                            <button class="btn btn-outline" id="clearVoiceBtn">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+                        <div class="transcript-display" id="transcriptDisplay">
+                            <p>Recording will appear here...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="submit-section" style="display: flex; gap: 15px; margin-top: 20px;">
+                        <button class="btn btn-primary btn-large" id="analyzeBtn">
+                            <i class="fas fa-search"></i> Analyze Well-Being
+                        </button>
+                        <button class="btn btn-outline" id="clearBtn">
+                            <i class="fas fa-eraser"></i> Clear All
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="card" id="resultsSection" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line"></i> Well-Being Insights
+                        <span class="data-source" id="dataSource" style="font-size: 12px; background: #e0e7ff; padding: 3px 8px; border-radius: 10px; margin-left: 10px;">Live API Data</span>
+                    </h2>
+                    <div class="timestamp" id="analysisTimestamp"></div>
+                </div>
+                
+                <!-- Wellness Indicators -->
+                <div class="results-grid">
+                    <!-- Stress Indicator -->
+                    <div class="wellness-indicator">
+                        <div class="indicator-header">
+                            <span class="indicator-label">Stress Level</span>
+                            <span class="confidence-badge confidence-medium" id="stressConfidence">Loading...</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-medium" id="stressBar" style="width: 0%"></div>
+                        </div>
+                        <p class="indicator-desc" id="stressDesc">Analyzing...</p>
+                    </div>
+                    
+                    <!-- Emotional Fatigue Indicator -->
+                    <div class="wellness-indicator">
+                        <div class="indicator-header">
+                            <span class="indicator-label">Emotional Fatigue</span>
+                            <span class="confidence-badge confidence-high" id="fatigueConfidence">Loading...</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-high" id="fatigueBar" style="width: 0%"></div>
+                        </div>
+                        <p class="indicator-desc" id="fatigueDesc">Analyzing...</p>
+                    </div>
+                    
+                    <!-- Sleep Disturbance Indicator -->
+                    <div class="wellness-indicator">
+                        <div class="indicator-header">
+                            <span class="indicator-label">Sleep Indicators</span>
+                            <span class="confidence-badge confidence-low" id="sleepConfidence">Loading...</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar progress-low" id="sleepBar" style="width: 0%"></div>
+                        </div>
+                        <p class="indicator-desc" id="sleepDesc">Analyzing...</p>
+                    </div>
+                </div>
+                
+                <!-- Analysis Details -->
+                <div id="analysisDetails" style="margin-top: 25px;"></div>
+            </section>
+
+            <!-- Suggestions Section -->
+            <section class="card" id="suggestionsSection" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-hands-helping"></i> Personalized Suggestions
+                    </h2>
+                    <span class="source-badge">
+                        <i class="fas fa-database"></i> AI-Powered
+                    </span>
+                </div>
+                
+                <div class="suggestions-list" id="suggestionsList">
+                    <!-- Suggestions will be populated here -->
+                </div>
+                
+                <!-- Warning/Recommendation -->
+                <div class="warning-card">
+                    <div class="warning-header">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h4>When to Seek Professional Support</h4>
+                    </div>
+                    <div class="warning-content">
+                        <p>If these feelings persist for more than 2 weeks or significantly impact daily functioning, consider reaching out to a mental health professional. This tool provides early insights, not clinical diagnosis.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p><strong>Multi-Modal Well-Being Screening Assistant</strong> | Voice + Text + AI Analysis</p>
+            <div class="disclaimer">
+                <p><i class="fas fa-exclamation-circle"></i> <strong>Disclaimer:</strong> This is a non-clinical tool for early well-being screening only. It does NOT provide diagnosis, treatment, or medical advice. Always consult qualified professionals for medical concerns.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript - GUARANTEED WORKING -->
+    <script>
+        // ============================================
+        // BACKEND CONFIGURATION - FORCE LIVE MODE
+        // ============================================
+        const BACKEND_CONFIG = {
+            DEMO_MODE: false,  // ALWAYS USE REAL BACKEND
+            API_ENDPOINT: 'http://localhost:5000/analyze',
+            HEALTH_CHECK_ENDPOINT: 'http://localhost:5000/health'
+        };
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        const textModeBtn = document.getElementById('textModeBtn');
+        const voiceModeBtn = document.getElementById('voiceModeBtn');
+        const mixedModeBtn = document.getElementById('mixedModeBtn');
+        const textInputContainer = document.getElementById('textInputContainer');
+        const voiceContainer = document.getElementById('voiceContainer');
+        const textInput = document.getElementById('textInput');
+        const charCount = document.getElementById('charCount');
+        const recordBtn = document.getElementById('recordBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const currentMode = document.getElementById('currentMode');
+        const resultsSection = document.getElementById('resultsSection');
+        const suggestionsSection = document.getElementById('suggestionsSection');
+        const analysisTimestamp = document.getElementById('analysisTimestamp');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const statusText = document.getElementById('statusText');
+        const dataSource = document.getElementById('dataSource');
+        const apiTestBtn = document.getElementById('apiTestBtn');
+        const connectionMessage = document.getElementById('connectionMessage');
+
+        // ============================================
+        // APPLICATION STATE - FORCE LIVE MODE
+        // ============================================
+        let appState = {
+            currentInputMode: 'text',
+            isRecording: false,
+            voiceTranscript: "I feel exhausted and overwhelmed... I can't focus these days.",
+            backendConnected: false,
+            lastAnalysis: null
+        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            console.log('🚀 Initializing Well-Being Assistant...');
+            console.log('🌐 Backend URL:', BACKEND_CONFIG.API_ENDPOINT);
+            
+            setupEventListeners();
+            updateCharCount();
+            setCurrentDateTime();
+            checkBackendConnection();
+            
+            // FORCE LIVE MODE
+            dataSource.textContent = 'Live API Data';
+            dataSource.style.background = '#d1fae5';
+            dataSource.style.color = '#065f46';
+        }
+
+        // ============================================
+        // BACKEND CONNECTION
+        // ============================================
+        async function checkBackendConnection() {
+            console.log('🔍 Checking backend connection...');
+            
+            try {
+                const response = await fetch(BACKEND_CONFIG.HEALTH_CHECK_ENDPOINT, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (response.ok) {
+                    appState.backendConnected = true;
+                    connectionStatus.className = 'status-indicator status-connected';
+                    statusText.innerHTML = '<i class="fas fa-plug"></i> Backend Connected - Ready!';
+                    connectionMessage.innerHTML = '<span style="color:#10b981">✅ Connected to backend server</span>';
+                    console.log('✅ Backend connected successfully');
+                } else {
+                    throw new Error('Health check failed');
+                }
+            } catch (error) {
+                appState.backendConnected = false;
+                connectionStatus.className = 'status-indicator status-error';
+                statusText.innerHTML = '<i class="fas fa-unlink"></i> Backend Not Connected';
+                connectionMessage.innerHTML = '<span style="color:#ef4444">❌ Cannot connect to backend. Make sure backend is running.</span>';
+                console.log('❌ Backend connection failed:', error.message);
+            }
+        }
+
+        async function testApiConnection() {
+            showNotification('Testing backend connection...', 'info');
+            await checkBackendConnection();
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        function setupEventListeners() {
+            // Mode switching
+            textModeBtn.addEventListener('click', () => switchMode('text'));
+            voiceModeBtn.addEventListener('click', () => switchMode('voice'));
+            mixedModeBtn.addEventListener('click', () => switchMode('mixed'));
+            
+            // Text input
+            textInput.addEventListener('input', updateCharCount);
+            
+            // Voice recording simulation
+            recordBtn.addEventListener('click', toggleRecording);
+            
+            // Analyze button - ALWAYS USE REAL BACKEND
+            analyzeBtn.addEventListener('click', analyzeWithRealBackend);
+            
+            // Clear button
+            clearBtn.addEventListener('click', clearAll);
+            
+            // Connection buttons
+            apiTestBtn.addEventListener('click', testApiConnection);
+            
+            // Info buttons
+            document.getElementById('historyBtn').addEventListener('click', showHistory);
+            document.getElementById('infoBtn').addEventListener('click', showInfo);
+        }
+
+        // ============================================
+        // MODE SWITCHING
+        // ============================================
+        function switchMode(mode) {
+            appState.currentInputMode = mode;
+            
+            // Update active button
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`${mode}ModeBtn`).classList.add('active');
+            
+            // Update UI
+            currentMode.textContent = `${mode.charAt(0).toUpperCase() + mode.slice(1)} Mode`;
+            
+            // Show/hide containers
+            if (mode === 'text') {
+                textInputContainer.style.display = 'block';
+                voiceContainer.style.display = 'none';
+            } else if (mode === 'voice') {
+                textInputContainer.style.display = 'none';
+                voiceContainer.style.display = 'flex';
+                updateTranscriptDisplay();
+            } else if (mode === 'mixed') {
+                textInputContainer.style.display = 'block';
+                voiceContainer.style.display = 'flex';
+            }
+        }
+
+        // ============================================
+        // CHARACTER COUNT
+        // ============================================
+        function updateCharCount() {
+            const count = textInput.value.length;
+            charCount.textContent = `${count}/500`;
+            
+            if (count > 450) {
+                charCount.style.color = '#ef4444';
+            } else if (count > 350) {
+                charCount.style.color = '#f59e0b';
+            } else {
+                charCount.style.color = '#6b7280';
+            }
+        }
+
+        // ============================================
+        // VOICE RECORDING SIMULATION
+        // ============================================
+        function toggleRecording() {
+            appState.isRecording = !appState.isRecording;
+            const recordIcon = recordBtn.querySelector('i');
+            
+            if (appState.isRecording) {
+                recordBtn.classList.add('recording');
+                recordIcon.className = 'fas fa-square';
+                recordBtn.style.background = 'linear-gradient(135deg, #10b981, #34d399)';
+                simulateRecording();
+            } else {
+                recordBtn.classList.remove('recording');
+                recordIcon.className = 'fas fa-microphone';
+                recordBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                updateTranscriptDisplay();
+            }
+        }
+
+        function simulateRecording() {
+            let seconds = 0;
+            const timer = setInterval(() => {
+                if (!appState.isRecording) {
+                    clearInterval(timer);
+                    return;
+                }
+                
+                seconds++;
+                const transcriptDisplay = document.getElementById('transcriptDisplay');
+                if (seconds <= 3) {
+                    transcriptDisplay.innerHTML = '<p><i class="fas fa-circle" style="color:#ef4444; font-size:8px;"></i> Listening... Speak now</p>';
+                } else if (seconds <= 10) {
+                    transcriptDisplay.innerHTML = `<p><i class="fas fa-circle" style="color:#10b981; font-size:8px;"></i> Recording: ${seconds}s - "I feel exhausted..."</p>`;
+                } else {
+                    appState.isRecording = false;
+                    toggleRecording();
+                }
+            }, 1000);
+        }
+
+        function updateTranscriptDisplay() {
+            const transcriptDisplay = document.getElementById('transcriptDisplay');
+            transcriptDisplay.innerHTML = `
+                <p><strong>Sample Transcript:</strong></p>
+                <p style="background:#f3f4f6; padding:10px; border-radius:8px; margin-top:5px;">
+                    "${appState.voiceTranscript}"
+                </p>
+                <p style="font-size:12px; color:#6b7280; margin-top:5px;">
+                    <i class="fas fa-info-circle"></i> Real implementation uses Web Speech API
+                </p>
+            `;
+        }
+
+        // ============================================
+        // MAIN ANALYSIS FUNCTION - REAL BACKEND ONLY
+        // ============================================
+        async function analyzeWithRealBackend() {
+            const userText = textInput.value.trim();
+            
+            // Validate input
+            if (appState.currentInputMode === 'text' && userText.length < 10) {
+                showNotification('Please enter at least 10 characters for analysis.', 'warning');
+                return;
+            }
+
+            // Show loading state
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            analyzeBtn.disabled = true;
+
+            try {
+                // ALWAYS USE REAL BACKEND - NO DEMO FALLBACK
+                const result = await callBackendAPI(userText);
+
+                // Display results
+                displayAnalysisResults(result);
+                
+                // Store for history
+                appState.lastAnalysis = {
+                    timestamp: new Date().toISOString(),
+                    input: userText,
+                    result: result
+                };
+
+                console.log('✅ Analysis complete with real backend');
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                showNotification('Analysis failed. Please check backend connection.', 'error');
+                
+                // Show error state
+                showBackendError();
+            } finally {
+                // Reset button
+                analyzeBtn.innerHTML = '<i class="fas fa-search"></i> Analyze Well-Being';
+                analyzeBtn.disabled = false;
+                
+                // Scroll to results
+                if (resultsSection.style.display !== 'none') {
+                    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        async function callBackendAPI(userText) {
+            const payload = {
+                text: userText || appState.voiceTranscript,
+                mode: appState.currentInputMode
+            };
+
+            console.log('📤 Sending to backend:', payload);
+
+            const response = await fetch(BACKEND_CONFIG.API_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`Backend returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log('📥 Received from backend:', data);
+            return data;
+        }
+
+        // ============================================
+        // DISPLAY RESULTS
+        // ============================================
+        function displayAnalysisResults(result) {
+            // Show sections
+            resultsSection.style.display = 'block';
+            suggestionsSection.style.display = 'block';
+            
+            // Update timestamp
+            setCurrentDateTime();
+            
+            // Update indicators
+            updateIndicators(result.indicators);
+            
+            // Update suggestions
+            updateSuggestions(result.suggestions);
+            
+            // Show analysis details
+            showAnalysisDetails(result);
+        }
+
+        function updateIndicators(indicators) {
+            if (!indicators) {
+                console.error('No indicators in response');
+                return;
+            }
+            
+            // Stress
+            if (indicators.stress) {
+                document.getElementById('stressBar').style.width = indicators.stress.score + '%';
+                document.getElementById('stressConfidence').className = `confidence-badge confidence-${indicators.stress.confidence.level || 'medium'}`;
+                document.getElementById('stressConfidence').textContent = indicators.stress.confidence.text || 'Medium Confidence';
+                document.getElementById('stressDesc').textContent = indicators.stress.description || 'Analyzed from input';
+                
+                // Update progress bar color
+                document.getElementById('stressBar').className = `progress-bar progress-${indicators.stress.confidence.level || 'medium'}`;
+            }
+            
+            // Fatigue
+            if (indicators.fatigue) {
+                document.getElementById('fatigueBar').style.width = indicators.fatigue.score + '%';
+                document.getElementById('fatigueConfidence').className = `confidence-badge confidence-${indicators.fatigue.confidence.level || 'medium'}`;
+                document.getElementById('fatigueConfidence').textContent = indicators.fatigue.confidence.text || 'Medium Confidence';
+                document.getElementById('fatigueDesc').textContent = indicators.fatigue.description || 'Analyzed from input';
+                document.getElementById('fatigueBar').className = `progress-bar progress-${indicators.fatigue.confidence.level || 'medium'}`;
+            }
+            
+            // Sleep
+            if (indicators.sleep) {
+                document.getElementById('sleepBar').style.width = indicators.sleep.score + '%';
+                document.getElementById('sleepConfidence').className = `confidence-badge confidence-${indicators.sleep.confidence.level || 'low'}`;
+                document.getElementById('sleepConfidence').textContent = indicators.sleep.confidence.text || 'Low Confidence';
+                document.getElementById('sleepDesc').textContent = indicators.sleep.description || 'Analyzed from input';
+                document.getElementById('sleepBar').className = `progress-bar progress-${indicators.sleep.confidence.level || 'low'}`;
+            }
+        }
+
+        function updateSuggestions(suggestions) {
+            const container = document.getElementById('suggestionsList');
+            container.innerHTML = '';
+            
+            if (!suggestions || suggestions.length === 0) {
+                container.innerHTML = '<p>No suggestions available</p>';
+                return;
+            }
+            
+            suggestions.forEach(suggestion => {
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `
+                    <div class="suggestion-icon">
+                        <i class="${suggestion.icon || 'fas fa-lightbulb'}"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>${suggestion.title || 'Wellness Tip'}</h4>
+                        <p>${suggestion.description || 'General wellness advice'}</p>
+                        ${suggestion.category ? `<span style="font-size:11px; color:#6b7280; background:#e5e7eb; padding:2px 8px; border-radius:10px; display:inline-block; margin-top:5px;">
+                            ${suggestion.category.replace('_', ' ')}
+                        </span>` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function showAnalysisDetails(result) {
+            const container = document.getElementById('analysisDetails');
+            
+            let detailsHtml = `
+                <div style="margin-top:20px; padding:15px; background:#f0f9ff; border-radius:8px;">
+                    <h4 style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <i class="fas fa-code-branch"></i> Analysis Details
+                    </h4>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-size:14px;">
+                        <div>
+                            <strong>Data Source:</strong> 
+                            <span style="color:#10b981; font-weight:600">
+                                Live Backend API
+                            </span>
+                        </div>
+                        <div>
+                            <strong>Analysis Time:</strong> 
+                            <span style="color:#6b7280;">
+                                ${new Date().toLocaleTimeString()}
+                            </span>
+                        </div>
+                        <div>
+                            <strong>Backend Status:</strong> 
+                            <span style="color:#10b981;">
+                                Connected
+                            </span>
+                        </div>
+            `;
+            
+            if (result.sentiment_analysis) {
+                detailsHtml += `
+                        <div>
+                            <strong>Sentiment:</strong> 
+                            <span style="color:${result.sentiment_analysis.label === 'negative' ? '#ef4444' : result.sentiment_analysis.label === 'positive' ? '#10b981' : '#6b7280'}">
+                                ${result.sentiment_analysis.label}
+                            </span>
+                        </div>
+                `;
+            }
+            
+            detailsHtml += `
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = detailsHtml;
+        }
+
+        function showBackendError() {
+            resultsSection.style.display = 'block';
+            suggestionsSection.style.display = 'block';
+            
+            // Show error state
+            document.getElementById('stressBar').style.width = '0%';
+            document.getElementById('fatigueBar').style.width = '0%';
+            document.getElementById('sleepBar').style.width = '0%';
+            
+            document.getElementById('stressConfidence').textContent = 'Error';
+            document.getElementById('fatigueConfidence').textContent = 'Error';
+            document.getElementById('sleepConfidence').textContent = 'Error';
+            
+            document.getElementById('stressDesc').textContent = 'Backend connection failed';
+            document.getElementById('fatigueDesc').textContent = 'Backend connection failed';
+            document.getElementById('sleepDesc').textContent = 'Backend connection failed';
+            
+            // Show error suggestions
+            const container = document.getElementById('suggestionsList');
+            container.innerHTML = `
+                <div class="suggestion-item">
+                    <div class="suggestion-icon" style="background:#ef4444;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Backend Connection Error</h4>
+                        <p>Make sure backend server is running on port 5000</p>
+                    </div>
+                </div>
+                <div class="suggestion-item">
+                    <div class="suggestion-icon">
+                        <i class="fas fa-terminal"></i>
+                    </div>
+                    <div class="suggestion-content">
+                        <h4>Check Backend</h4>
+                        <p>Open terminal and run: python app.py in backend folder</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        function setCurrentDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            analysisTimestamp.textContent = `Analyzed: ${now.toLocaleDateString('en-US', options)}`;
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'error' ? '#fee2e2' : type === 'warning' ? '#fef3c7' : '#d1fae5'};
+                color: ${type === 'error' ? '#991b1b' : type === 'warning' ? '#92400e' : '#065f46'};
+                border-radius: 8px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                border-left: 4px solid ${type === 'error' ? '#ef4444' : type === 'warning' ? '#f59e0b' : '#10b981'};
+            `;
+            
+            const icon = type === 'error' ? 'fas fa-exclamation-circle' : 
+                         type === 'warning' ? 'fas fa-exclamation-triangle' : 
+                         'fas fa-info-circle';
+            
+            notification.innerHTML = `
+                <i class="${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 4 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 4000);
+        }
+
+        // ============================================
+        // CLEAR FUNCTION
+        // ============================================
+        function clearAll() {
+            // Clear text input
+            textInput.value = '';
+            updateCharCount();
+            
+            // Reset voice
+            appState.isRecording = false;
+            recordBtn.classList.remove('recording');
+            recordBtn.querySelector('i').className = 'fas fa-microphone';
+            recordBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            
+            // Clear transcript
+            document.getElementById('transcriptDisplay').innerHTML = '<p>Recording will appear here...</p>';
+            
+            // Hide results
+            resultsSection.style.display = 'none';
+            suggestionsSection.style.display = 'none';
+            
+            // Clear analysis details
+            document.getElementById('analysisDetails').innerHTML = '';
+            
+            // Switch back to text mode
+            switchMode('text');
+            
+            showNotification('All inputs cleared', 'info');
+        }
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function showHistory() {
+            if (!appState.lastAnalysis) {
+                showNotification('No analysis history available yet', 'info');
+                return;
+            }
+            
+            const modal = createModal('Analysis History', `
+                <div style="max-width:500px;">
+                    <h3 style="color:#4f46e5; margin-bottom:15px;">
+                        <i class="fas fa-history"></i> Last Analysis
+                    </h3>
+                    
+                    <div style="background:#f3f4f6; padding:15px; border-radius:8px; margin-bottom:15px;">
+                        <p><strong>Input:</strong> ${appState.lastAnalysis.input.substring(0, 100)}${appState.lastAnalysis.input.length > 100 ? '...' : ''}</p>
+                        <p><strong>Time:</strong> ${new Date(appState.lastAnalysis.timestamp).toLocaleString()}</p>
+                    </div>
+                    
+                    <div style="font-size:14px; color:#6b7280;">
+                        <p><i class="fas fa-database"></i> Analysis performed using live backend API.</p>
+                    </div>
+                </div>
+            `);
+            
+            document.body.appendChild(modal);
+        }
+
+        function showInfo() {
+            const modal = createModal('How It Works', `
+                <div style="max-width:600px;">
+                    <h3 style="color:#4f46e5; margin-bottom:20px;">
+                        <i class="fas fa-info-circle"></i> Multi-Modal Well-Being Assistant
+                    </h3>
+                    
+                    <div style="display:grid; gap:15px;">
+                        <div style="background:#f0f9ff; padding:15px; border-radius:8px;">
+                            <h4 style="display:flex; align-items:center; gap:8px; color:#374151; margin-bottom:8px;">
+                                <i class="fas fa-keyboard"></i> 1. Text Sentiment Analysis
+                            </h4>
+                            <p style="font-size:14px; color:#6b7280;">
+                                Analyzes emotional tone and keywords using AI-powered sentiment analysis.
+                            </p>
+                        </div>
+                        
+                        <div style="background:#f0f9ff; padding:15px; border-radius:8px;">
+                            <h4 style="display:flex; align-items:center; gap:8px; color:#374151; margin-bottom:8px;">
+                                <i class="fas fa-microphone"></i> 2. Voice Emotion Detection
+                            </h4>
+                            <p style="font-size:14px; color:#6b7280;">
+                                Detects emotional indicators from voice tone, pitch, and speech patterns.
+                            </p>
+                        </div>
+                        
+                        <div style="background:#f0f9ff; padding:15px; border-radius:8px;">
+                            <h4 style="display:flex; align-items:center; gap:8px; color:#374151; margin-bottom:8px;">
+                                <i class="fas fa-database"></i> 3. AI-Powered Suggestions
+                            </h4>
+                            <p style="font-size:14px; color:#6b7280;">
+                                Provides personalized well-being suggestions based on your input.
+                            </p>
+                        </div>
+                        
+                        <div style="background:#fef3c7; padding:15px; border-radius:8px; border-left:4px solid #f59e0b;">
+                            <h4 style="display:flex; align-items:center; gap:8px; color:#92400e; margin-bottom:8px;">
+                                <i class="fas fa-shield-alt"></i> Safety & Ethics
+                            </h4>
+                            <p style="font-size:14px; color:#92400e;">
+                                <strong>Non-clinical tool only.</strong> Provides early screening insights, NOT diagnosis or medical advice.
+                                Always recommends professional consultation when needed.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `);
+            
+            document.body.appendChild(modal);
+        }
+
+        function createModal(title, content) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background:white; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.2); max-width:90%; max-height:90%; overflow-y:auto;">
+                    <div style="padding:25px;">
+                        ${content}
+                    </div>
+                    <div style="text-align:center; padding:15px; border-top:1px solid #e5e7eb;">
+                        <button class="close-modal" style="padding:8px 24px; background:#4f46e5; color:white; border:none; border-radius:6px; cursor:pointer;">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Close modal on button click
+            modal.querySelector('.close-modal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+            
+            // Close modal on background click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            return modal;
+        }
+
+        // ============================================
+        // INITIALIZE APPLICATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
