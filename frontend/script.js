@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 body: JSON.stringify({
                     text: text,
-                    analysis_type: type
+                    mode: type
                 })
             });
             
@@ -95,97 +95,72 @@ document.addEventListener('DOMContentLoaded', function() {
     // Function to display analysis results
     function displayResults(data, type) {
         let html = '';
-        
-        if (type === 'sentiment') {
-            const sentiment = data.sentiment || 'neutral';
-            const confidence = data.confidence || 0;
-            const score = data.score || 0;
-            
-            // Determine color based on sentiment
-            let sentimentColor = '#3498db'; // default blue
+
+        const sentimentData = data.input_analysis?.sentiment_analysis || null;
+        const suggestions = data.suggestions || [];
+        const indicators = data.wellness_indicators || {};
+        const summary = data.multi_modal_summary || {};
+
+        if (sentimentData) {
+            const sentiment = sentimentData.label || 'neutral';
+            const confidence = sentimentData.polarity || 0;
+            const score = sentimentData.subjectivity || 0;
+
+            let sentimentColor = '#3498db';
             let emoji = '😐';
-            
-            if (sentiment === 'positive') {
+
+            if (sentiment === 'positive' || sentiment === 'slightly_positive') {
                 sentimentColor = '#2ecc71';
                 emoji = '😊';
-            } else if (sentiment === 'negative') {
+            } else if (sentiment === 'negative' || sentiment === 'slightly_negative') {
                 sentimentColor = '#e74c3c';
                 emoji = '😔';
             }
-            
+
             html = `
                 <div style="margin-bottom: 20px;">
                     <h3>Sentiment Analysis Results ${emoji}</h3>
                     <div style="background-color: ${sentimentColor}20; padding: 15px; border-radius: 8px; border-left: 4px solid ${sentimentColor};">
-                        <p><strong>Sentiment:</strong> <span style="color: ${sentimentColor}; font-weight: bold;">${sentiment.toUpperCase()}</span></p>
-                        <p><strong>Confidence:</strong> ${(confidence * 100).toFixed(1)}%</p>
-                        <p><strong>Score:</strong> ${score.toFixed(3)}</p>
+                        <p><strong>Sentiment:</strong> <span style="color: ${sentimentColor}; font-weight: bold;">${String(sentiment).toUpperCase()}</span></p>
+                        <p><strong>Polarity:</strong> ${Number(confidence).toFixed(3)}</p>
+                        <p><strong>Subjectivity:</strong> ${Number(score).toFixed(3)}</p>
                     </div>
                 </div>
             `;
-            
-            // Add recommendations based on sentiment
-            if (sentiment === 'negative') {
-                html += `
-                    <div style="background-color: #fff3cd; padding: 15px; border-radius: 8px; border: 1px solid #ffeaa7; margin-top: 15px;">
-                        <h4>💭 Recommendations</h4>
-                        <ul style="margin-left: 20px;">
-                            <li>Consider talking to a friend or professional about your feelings</li>
-                            <li>Try some mindfulness exercises or deep breathing</li>
-                            <li>Engage in a physical activity you enjoy</li>
-                        </ul>
-                    </div>
-                `;
-            }
-            
-        } else if (type === 'wellness') {
-            const recommendations = data.recommendations || [];
-            const insights = data.insights || [];
-            
-            html = `
-                <div style="margin-bottom: 20px;">
-                    <h3>Wellness Analysis Results 🌱</h3>
-                    <div style="background-color: #d5f4e6; padding: 15px; border-radius: 8px; border-left: 4px solid #2ecc71;">
-                        <p><strong>Overall Assessment:</strong> ${data.overall_assessment || 'Based on your input, here are some wellness insights:'}</p>
-                    </div>
-                </div>
-            `;
-            
-            if (insights.length > 0) {
-                html += `
-                    <div style="margin-bottom: 20px;">
-                        <h4>🔍 Key Insights</h4>
-                        <ul style="margin-left: 20px;">
-                            ${insights.map(insight => `<li>${insight}</li>`).join('')}
-                        </ul>
-                    </div>
-                `;
-            }
-            
-            if (recommendations.length > 0) {
-                html += `
-                    <div style="background-color: #e3f2fd; padding: 15px; border-radius: 8px; margin-top: 15px;">
-                        <h4>💪 Personalized Recommendations</h4>
-                        <ul style="margin-left: 20px;">
-                            ${recommendations.map(rec => `<li>${rec}</li>`).join('')}
-                        </ul>
-                    </div>
-                `;
-            }
         }
-        
-        // Add response text if available
-        if (data.response) {
+
+        if (Object.keys(indicators).length > 0) {
+            html += `
+                <div style="margin-bottom: 20px;">
+                    <h4>🔍 Wellness Indicators</h4>
+                    <ul style="margin-left: 20px;">
+                        ${Object.entries(indicators).map(([key, value]) => `<li><strong>${key}:</strong> ${value.score || 0}/100</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        if (suggestions.length > 0) {
+            html += `
+                <div style="background-color: #e3f2fd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <h4>💪 Personalized Recommendations</h4>
+                    <ul style="margin-left: 20px;">
+                        ${suggestions.map(rec => `<li>${rec.title}: ${rec.description}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        if (summary.overall_confidence) {
             html += `
                 <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 8px;">
                     <h4>📝 Detailed Response</h4>
-                    <p>${data.response}</p>
+                    <p>Overall confidence: ${summary.overall_confidence}</p>
+                    <p>Primary modality: ${summary.primary_modality || 'text'}</p>
                 </div>
             `;
         }
-        
-        resultDiv.innerHTML = html;
-    }
+
     
     // Add some sample text for testing
     textInput.value = "I've been feeling a bit overwhelmed with work lately. The deadlines are piling up and I'm not sleeping well. On the bright side, I started meditating in the mornings and that's been helping me stay somewhat calm during the day.";

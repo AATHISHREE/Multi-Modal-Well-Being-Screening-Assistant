@@ -1,3 +1,10 @@
 Flask==2.3.3
 Flask-CORS==4.0.0
 textblob==0.17.1
+
+# Optional advanced ML packages:
+# transformers>=4.44.0
+# librosa>=0.10.0
+# numpy>=1.26.0
+# langchain>=0.3.0
+# chromadb>=0.5.0

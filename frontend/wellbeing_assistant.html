@@ -1085,11 +1085,14 @@
             // Update timestamp
             setCurrentDateTime();
             
+            const indicators = result.wellness_indicators || result.indicators || {};
+            const suggestions = result.suggestions || [];
+            
             // Update indicators
-            updateIndicators(result.indicators);
+            updateIndicators(indicators);
             
             // Update suggestions
-            updateSuggestions(result.suggestions);
+            updateSuggestions(suggestions);
             
             // Show analysis details
             showAnalysisDetails(result);
@@ -1100,35 +1103,39 @@
                 console.error('No indicators in response');
                 return;
             }
+
+            const stress = indicators.stress || {};
+            const fatigue = indicators.fatigue || {};
+            const sleep = indicators.sleep || {};
+
+            const stressScore = Number(stress.score || 0);
+            const fatigueScore = Number(fatigue.score || 0);
+            const sleepScore = Number(sleep.score || 0);
+
+            const stressLevel = stress.confidence && stress.confidence.level ? stress.confidence.level : 'medium';
+            const fatigueLevel = fatigue.confidence && fatigue.confidence.level ? fatigue.confidence.level : 'medium';
+            const sleepLevel = sleep.confidence && sleep.confidence.level ? sleep.confidence.level : 'low';
             
             // Stress
-            if (indicators.stress) {
-                document.getElementById('stressBar').style.width = indicators.stress.score + '%';
-                document.getElementById('stressConfidence').className = `confidence-badge confidence-${indicators.stress.confidence.level || 'medium'}`;
-                document.getElementById('stressConfidence').textContent = indicators.stress.confidence.text || 'Medium Confidence';
-                document.getElementById('stressDesc').textContent = indicators.stress.description || 'Analyzed from input';
-                
-                // Update progress bar color
-                document.getElementById('stressBar').className = `progress-bar progress-${indicators.stress.confidence.level || 'medium'}`;
-            }
+            document.getElementById('stressBar').style.width = Math.min(stressScore, 100) + '%';
+            document.getElementById('stressConfidence').className = `confidence-badge confidence-${stressLevel}`;
+            document.getElementById('stressConfidence').textContent = (stress.confidence && stress.confidence.text) || 'Medium Confidence';
+            document.getElementById('stressDesc').textContent = stress.description || 'Analyzed from input';
+            document.getElementById('stressBar').className = `progress-bar progress-${stressLevel}`;
             
             // Fatigue
-            if (indicators.fatigue) {
-                document.getElementById('fatigueBar').style.width = indicators.fatigue.score + '%';
-                document.getElementById('fatigueConfidence').className = `confidence-badge confidence-${indicators.fatigue.confidence.level || 'medium'}`;
-                document.getElementById('fatigueConfidence').textContent = indicators.fatigue.confidence.text || 'Medium Confidence';
-                document.getElementById('fatigueDesc').textContent = indicators.fatigue.description || 'Analyzed from input';
-                document.getElementById('fatigueBar').className = `progress-bar progress-${indicators.fatigue.confidence.level || 'medium'}`;
-            }
+            document.getElementById('fatigueBar').style.width = Math.min(fatigueScore, 100) + '%';
+            document.getElementById('fatigueConfidence').className = `confidence-badge confidence-${fatigueLevel}`;
+            document.getElementById('fatigueConfidence').textContent = (fatigue.confidence && fatigue.confidence.text) || 'Medium Confidence';
+            document.getElementById('fatigueDesc').textContent = fatigue.description || 'Analyzed from input';
+            document.getElementById('fatigueBar').className = `progress-bar progress-${fatigueLevel}`;
             
             // Sleep
-            if (indicators.sleep) {
-                document.getElementById('sleepBar').style.width = indicators.sleep.score + '%';
-                document.getElementById('sleepConfidence').className = `confidence-badge confidence-${indicators.sleep.confidence.level || 'low'}`;
-                document.getElementById('sleepConfidence').textContent = indicators.sleep.confidence.text || 'Low Confidence';
-                document.getElementById('sleepDesc').textContent = indicators.sleep.description || 'Analyzed from input';
-                document.getElementById('sleepBar').className = `progress-bar progress-${indicators.sleep.confidence.level || 'low'}`;
-            }
+            document.getElementById('sleepBar').style.width = Math.min(sleepScore, 100) + '%';
+            document.getElementById('sleepConfidence').className = `confidence-badge confidence-${sleepLevel}`;
+            document.getElementById('sleepConfidence').textContent = (sleep.confidence && sleep.confidence.text) || 'Low Confidence';
+            document.getElementById('sleepDesc').textContent = sleep.description || 'Analyzed from input';
+            document.getElementById('sleepBar').className = `progress-bar progress-${sleepLevel}`;
         }
 
         function updateSuggestions(suggestions) {
@@ -1161,6 +1168,8 @@
 
         function showAnalysisDetails(result) {
             const container = document.getElementById('analysisDetails');
+            const sentimentData = result.input_analysis?.sentiment_analysis || result.sentiment_analysis;
+            const recommendationData = result.recommendations || {};
             
             let detailsHtml = `
                 <div style="margin-top:20px; padding:15px; background:#f0f9ff; border-radius:8px;">
@@ -1188,12 +1197,23 @@
                         </div>
             `;
             
-            if (result.sentiment_analysis) {
+            if (sentimentData) {
                 detailsHtml += `
                         <div>
                             <strong>Sentiment:</strong> 
-                            <span style="color:${result.sentiment_analysis.label === 'negative' ? '#ef4444' : result.sentiment_analysis.label === 'positive' ? '#10b981' : '#6b7280'}">
-                                ${result.sentiment_analysis.label}
+                            <span style="color:${sentimentData.label === 'negative' || sentimentData.label === 'slightly_negative' ? '#ef4444' : sentimentData.label === 'positive' || sentimentData.label === 'slightly_positive' ? '#10b981' : '#6b7280'}">
+                                ${sentimentData.label || 'neutral'}
+                            </span>
+                        </div>
+                `;
+            }
+
+            if (recommendationData.primary_concern) {
+                detailsHtml += `
+                        <div>
+                            <strong>Primary Concern:</strong> 
+                            <span style="color:#374151; font-weight:600">
+                                ${recommendationData.primary_concern}
                             </span>
                         </div>
                 `;
